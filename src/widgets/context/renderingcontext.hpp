@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <QElapsedTimer>
 #include <QRect>
 #include <QTimer>
 
@@ -25,6 +26,10 @@ public:
 
     void markForRender();
     void markForUpdate();
+    /**
+     * @brief repaints only a part of the canvas with the next frame
+     * @param region the part, in the "view" coordinate system; regions add up until the frame
+     */
     void markForUpdate(const QRect &region);
 
     [[nodiscard]] qreal zoomFactor() const;
@@ -47,12 +52,16 @@ Q_SIGNALS:
 
 private:
     void canvasResized();
+    void scheduleFrame();
+    void renderFrame();
     Canvas *m_canvas{nullptr};
 
-    QTimer m_frameTimer;
+    QTimer m_frameTimer; // runs only while a frame is due
+    QElapsedTimer m_lastFrame;
 
     bool m_needsReRender{false};
     bool m_needsUpdate{false};
+    bool m_needsFullUpdate{false};
     QRect m_updateRegion;
 
     std::unique_ptr<CacheGrid> m_cacheGrid{nullptr};

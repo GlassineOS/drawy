@@ -25,35 +25,13 @@ RenderingContext::RenderingContext(ApplicationContext *context)
     , m_applicationContext(context)
 {
     m_canvas = new Canvas(m_applicationContext->parentWidget());
+    m_frameTimer.setSingleShot(true);
     m_cacheGrid = std::make_unique<CacheGrid>(100, QSize{500, 500});
     m_itemCache = std::make_unique<ItemCache>(m_applicationContext);
     canvasResized();
 
     connect(m_canvas, &Canvas::resizeEventCalled, this, &RenderingContext::canvasResized);
-    connect(&m_frameTimer, &QTimer::timeout, m_canvas, [&]() {
-        if (m_needsReRender) {
-            Common::renderCanvas(m_applicationContext);
-            m_needsReRender = false;
-
-            Q_EMIT canvasRendered();
-        }
-
-        if (m_needsUpdate) {
-            if (m_updateRegion.width() == 0 || m_updateRegion.height() == 0) {
-                m_canvas->update();
-            } else {
-                m_canvas->update(m_updateRegion);
-            }
-
-            m_updateRegion.setWidth(0);
-            m_updateRegion.setHeight(0);
-            m_needsUpdate = false;
-
-            Q_EMIT canvasUpdated();
-        }
-    });
-
-    m_frameTimer.start(1000 / fps());
+    connect(&m_frameTimer, &QTimer::timeout, this, &RenderingContext::renderFrame);
 }
 
 RenderingContext::~RenderingContext()
@@ -177,17 +155,68 @@ void RenderingContext::canvasResized()
 void RenderingContext::markForRender()
 {
     m_needsReRender = true;
+    scheduleFrame();
 }
 
 void RenderingContext::markForUpdate()
 {
     m_needsUpdate = true;
+    m_needsFullUpdate = true;
+    scheduleFrame();
 }
 
 void RenderingContext::markForUpdate(const QRect &region)
 {
+    if (region.isEmpty()) {
+        return;
+    }
+
     m_needsUpdate = true;
-    m_updateRegion = region;
+    m_updateRegion |= region;
+    scheduleFrame();
+}
+
+void RenderingContext::scheduleFrame()
+{
+    if (m_frameTimer.isActive()) {
+        return;
+    }
+
+    // at once if the last frame is long enough ago, else at the screen's pace
+    const qint64 interval{1000 / qMax(1, fps())};
+    const qint64 elapsed{m_lastFrame.isValid() ? m_lastFrame.elapsed() : interval};
+    m_frameTimer.start(static_cast<int>(qBound(qint64{0}, interval - elapsed, interval)));
+}
+
+void RenderingContext::renderFrame()
+{
+    m_lastFrame.start();
+
+    if (m_needsReRender) {
+        Common::renderCanvas(m_applicationContext);
+        m_needsReRender = false;
+        // the whole canvas was painted anew
+        m_needsFullUpdate = true;
+
+        Q_EMIT canvasRendered();
+    }
+
+    if (m_needsUpdate) {
+        if (m_needsFullUpdate) {
+            m_canvas->update();
+        } else {
+            // view -> widget coordinates, with a pixel around for fractional scales
+            const qreal scale{m_canvas->scale()};
+            const QRectF region{QPointF{m_updateRegion.topLeft()} / scale, QSizeF{m_updateRegion.size()} / scale};
+            m_canvas->update(region.toAlignedRect().adjusted(-1, -1, 1, 1));
+        }
+
+        m_updateRegion = QRect{};
+        m_needsFullUpdate = false;
+        m_needsUpdate = false;
+
+        Q_EMIT canvasUpdated();
+    }
 }
 
 void RenderingContext::reset()
