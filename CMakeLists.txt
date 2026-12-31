@@ -61,18 +61,8 @@ find_package(
         Sonnet
 )
 
-find_package(KF6UserFeedback ${KF_MIN_VERSION} CONFIG)
-set(HAVE_KUSERFEEDBACK ${KF6UserFeedback_FOUND})
-set_package_properties(
-    KF6UserFeedback
-    PROPERTIES
-        DESCRIPTION
-            "User Feedback lib"
-        TYPE
-            OPTIONAL
-        PURPOSE
-            "Allow to send Telemetry Information (optional)."
-)
+# GlassineOS: no usage reports, they would go to KDE's server
+set(HAVE_KUSERFEEDBACK FALSE)
 
 find_package(KF6DocTools ${KF_MIN_VERSION})
 set_package_properties(

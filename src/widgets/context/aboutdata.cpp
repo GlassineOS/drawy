@@ -10,7 +10,7 @@
 using namespace Qt::Literals::StringLiterals;
 AboutData::AboutData()
     : KAboutData(u"drawy"_s,
-                 i18n("Drawy"),
+                 u"Drawy Ink"_s,
                  QStringLiteral(DRAWY_VERSION),
                  i18n("Your handy, infinite  brainstorming tool!"),
                  KAboutLicense::GPL_V3,
@@ -19,6 +19,10 @@ AboutData::AboutData()
                        "© 2025–%1 Drawy authors",
                        u"2026"_s))
 {
+    // GlassineOS' fork: its bugs are not KDE's
     setProductName("drawy"_ba);
-    setOrganizationDomain("kde.org"_ba);
+    setOrganizationDomain("glassine.org"_ba);
+    setDesktopFileName(u"org.glassine.DrawyInk"_s);
+    setHomepage(u"https://github.com/GlassineOS/drawy"_s);
+    setBugAddress("https://github.com/GlassineOS/drawy/issues"_ba);
 }

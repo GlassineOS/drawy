@@ -33,6 +33,7 @@
 #include "controller/controller.hpp"
 #include "drawy_debug.h"
 #include "drawyglobalconfig.h"
+#include "ink/glassineink.hpp"
 #include "jobs/autosavejob.hpp"
 #include "jobs/autosavejobutil.hpp"
 #include "jobs/restoreautosavejob.hpp"
@@ -102,6 +103,8 @@ MainWindow::MainWindow(
     connect(renderingContext->canvas(), &Canvas::dragMove, controller, &Controller::dragMove);
     connect(renderingContext->canvas(), &Canvas::dragLeave, controller, &Controller::dragLeave);
     connect(renderingContext->canvas(), &Canvas::drop, controller, &Controller::drop);
+
+    new GlassineInk(mApplicationContext, controller, this);
 
     auto restoreAutoSaveJob = new RestoreAutoSaveJob(mApplicationContext, this);
     restoreAutoSaveJob->setParentWidget(this);
@@ -205,7 +208,7 @@ void MainWindow::updateWindowTitle()
         fileName.append(u" *"_s);
     }
 
-    setWindowTitle(i18nc("@title:window %1 is a filename", "%1 — Drawy", fileName));
+    setWindowTitle(i18nc("@title:window %1 is a filename", "%1 — Drawy Ink", fileName));
 }
 
 void MainWindow::changeEvent(QEvent *event)

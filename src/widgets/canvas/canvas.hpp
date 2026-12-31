@@ -54,6 +54,7 @@ Q_SIGNALS:
     void wheel(QWheelEvent *event);
     void nativeGesture(QNativeGestureEvent *event);
     void resizeEventCalled();
+    void painting(); // a paint event: the window's next commit shows the canvas as it is now
     void leave(QEvent *event);
     void dragEnter(QDragEnterEvent *event);
     void dragMove(QDragMoveEvent *event);

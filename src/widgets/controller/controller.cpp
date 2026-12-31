@@ -216,6 +216,11 @@ void Controller::tablet(QTabletEvent *event)
     toolBar->curTool().tablet(m_context);
 }
 
+Tool::Type Controller::toolOfPen(const bool eraserEnd) const
+{
+    return eraserEnd == m_usingStylusEraser ? m_context->uiContext()->toolBar()->curTool().type() : m_stashedTool;
+}
+
 void Controller::touch(QTouchEvent *event)
 {
     if (event->type() == QEvent::TouchBegin) {
