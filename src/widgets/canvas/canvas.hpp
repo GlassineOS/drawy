@@ -34,6 +34,8 @@ public:
     [[nodiscard]] QPixmap overlayPixmap() const;
 
     [[nodiscard]] bool overlayDirty() const;
+    // changes whenever the whole overlay is cleared: what was painted on it is gone
+    [[nodiscard]] quint64 overlayGeneration() const;
 
     [[nodiscard]] QVariant inputMethodQuery(Qt::InputMethodQuery query) const override;
 
@@ -86,6 +88,7 @@ private:
     QSize m_maxSize;
 
     bool m_isOverlayDirty{false};
+    quint64 m_overlayGeneration{0};
 
     void resize();
 };

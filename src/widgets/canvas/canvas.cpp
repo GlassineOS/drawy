@@ -58,6 +58,7 @@ void Canvas::setOverlayBg(const QColor &color)
 {
     m_overlayBg = color;
     m_overlay->fill(color);
+    m_overlayGeneration++;
 
     m_isOverlayDirty = (color != Qt::transparent);
 }
@@ -279,6 +280,11 @@ void Canvas::resize()
 
     canvasPainter.end();
     overlayPainter.end();
+}
+
+quint64 Canvas::overlayGeneration() const
+{
+    return m_overlayGeneration;
 }
 
 bool Canvas::overlayDirty() const

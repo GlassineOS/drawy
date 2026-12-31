@@ -5,6 +5,7 @@
 #pragma once
 #include "drawingtool.hpp"
 #include "libdrawywidgets_private_export.h"
+#include <QRect>
 class FreeformItem;
 
 class LIBDRAWYWIDGETS_TESTS_EXPORT FreeformTool : public DrawingTool
@@ -29,4 +30,7 @@ private:
 
     QPixmap m_currentCache;
     QPointF m_lastPoint;
+
+    QRect m_bufferRect; // where the buffer was painted last, in view coordinates
+    quint64 m_overlayGeneration{0};
 };

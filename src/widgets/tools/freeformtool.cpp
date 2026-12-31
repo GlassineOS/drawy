@@ -53,6 +53,9 @@ void FreeformTool::mousePressed(ApplicationContext *context)
         m_currentCache = QPixmap{renderingContext->canvas()->dimensions()};
         m_currentCache.fill(Qt::transparent);
 
+        m_bufferRect = QRect{};
+        m_overlayGeneration = renderingContext->canvas()->overlayGeneration();
+
         m_isDrawing = true;
     }
 }
@@ -77,23 +80,40 @@ void FreeformTool::mouseMoved(ApplicationContext *context)
         const qreal zoom{renderingContext->zoomFactor()};
         m_currentItem->addPoint(transformer.viewToWorld(curPoint), uiContext->appEvent()->pressure());
 
-        if (m_currentItem->isBufferFull()) {
+        const bool bufferFull{m_currentItem->isBufferFull()};
+        if (bufferFull) {
             QPainter cachePainter{&m_currentCache};
             cachePainter.setRenderHints(QPainter::SmoothPixmapTransform | QPainter::Antialiasing);
             cachePainter.scale(zoom, zoom);
             m_currentItem->drawBuffer(cachePainter, spatialContext->offsetPos());
-        } else {
-            // clear the overlay and draw the cached pixmap and the latest buffer
-            renderingContext->canvas()->setOverlayBg(renderingContext->canvas()->overlayBg());
-            renderingContext->canvas()->paintOverlay([&](QPainter &painter) -> void {
-                painter.drawPixmap(QPointF{0, 0}, m_currentCache);
-                painter.scale(zoom, zoom);
-                m_currentItem->drawBuffer(painter, spatialContext->offsetPos());
+        }
+
+        // only the buffer changes with a new point: repaint where it was and where it is
+        auto canvas{renderingContext->canvas()};
+        const QRect bufferRect{transformer.worldToView(m_currentItem->bufferBoundingBox()).toAlignedRect().adjusted(-2, -2, 2, 2)};
+        const QRect canvasRect{QPoint{0, 0}, canvas->dimensions()};
+        const bool overlayCleared{m_overlayGeneration != canvas->overlayGeneration()};
+        const QRect dirtyRect{overlayCleared ? canvasRect : (m_bufferRect | bufferRect) & canvasRect};
+
+        if (!dirtyRect.isEmpty()) {
+            canvas->paintOverlay([&](QPainter &painter) -> void {
+                painter.setClipRect(dirtyRect);
+                painter.setCompositionMode(QPainter::CompositionMode_Source);
+                painter.fillRect(dirtyRect, canvas->overlayBg());
+                painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
+                painter.drawPixmap(dirtyRect, m_currentCache, dirtyRect);
+
+                if (!bufferFull) {
+                    painter.scale(zoom, zoom);
+                    m_currentItem->drawBuffer(painter, spatialContext->offsetPos());
+                }
             });
         }
 
+        m_bufferRect = bufferRect;
+        m_overlayGeneration = canvas->overlayGeneration();
         m_lastPoint = curPoint;
-        renderingContext->markForUpdate();
+        renderingContext->markForUpdate(dirtyRect);
     }
 }
 

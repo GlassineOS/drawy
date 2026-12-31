@@ -89,8 +89,6 @@ void EraserTool::mouseMoved(ApplicationContext *context)
         });
     }
 
-    renderingContext->markForUpdate();
-
     // Draw eraser box
     renderingContext->canvas()->paintOverlay([&](QPainter &painter) -> void {
         const QPen pen{Common::eraserBorderColor, Common::eraserBorderWidth};
@@ -98,7 +96,7 @@ void EraserTool::mouseMoved(ApplicationContext *context)
         painter.drawRect(curRect);
     });
 
-    renderingContext->markForUpdate();
+    renderingContext->markForUpdate(((m_lastRect + Common::cleanupMargin) | (curRect + Common::cleanupMargin)).toAlignedRect());
 
     m_lastRect = curRect;
 }

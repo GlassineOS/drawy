@@ -19,6 +19,8 @@ public:
 
     void draw(QPainter &painter, const QPointF &offset) override;
     void drawBuffer(QPainter &painter, const QPointF &offset) const;
+    // everything drawBuffer() may paint on, in world coordinates
+    [[nodiscard]] QRectF bufferBoundingBox() const;
 
     [[nodiscard]] qsizetype size() const;
     [[nodiscard]] bool isBufferFull() const;

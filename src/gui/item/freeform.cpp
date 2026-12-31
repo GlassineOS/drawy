@@ -5,6 +5,7 @@
 #include "freeform.hpp"
 
 #include <QJsonObject>
+#include <QPolygonF>
 
 #include "common/constants.hpp"
 #include "common/utils/freehand.hpp"
@@ -146,6 +147,15 @@ void FreeformItem::drawNonSolidStroke(QPainter &painter, const QPointF &offset, 
 bool FreeformItem::isBufferFull() const
 {
     return m_pointBuffer.size() >= m_maxBufferSize;
+}
+
+QRectF FreeformItem::bufferBoundingBox() const
+{
+    // smoothing only interpolates between the points, so it stays within their
+    // bounds; the stroke's radius is at most its thickness (full pressure and thinning)
+    const qreal margin{property(Property::Type::StrokeWidth).value<qreal>()};
+
+    return QPolygonF{m_pointBuffer}.boundingRect().adjusted(-margin, -margin, margin, margin);
 }
 
 void FreeformItem::drawBuffer(QPainter &painter, const QPointF &offset) const
