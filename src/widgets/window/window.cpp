@@ -208,7 +208,7 @@ void MainWindow::updateWindowTitle()
         fileName.append(u" *"_s);
     }
 
-    setWindowTitle(i18nc("@title:window %1 is a filename", "%1 — Drawy", fileName));
+    setWindowTitle(i18nc("@title:window %1 is a filename", "%1 — Drawy Ink", fileName));
 }
 
 void MainWindow::changeEvent(QEvent *event)

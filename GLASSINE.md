@@ -4,13 +4,16 @@ SPDX-FileCopyrightText: 2026 GlassineOS contributors
 SPDX-License-Identifier: CC-BY-SA-4.0
 -->
 
-# GlassineOS Drawy
+# Drawy Ink
 
-An unofficial fork of [Drawy](https://invent.kde.org/graphics/drawy), KDE's whiteboard, for
-tablets with a pen and an e-ink screen. Our changes are separate commits on branch
-`glassine/1.1.0`, on top of upstream's tag `v1.1.0`. Upstream's `README.md` still describes
-Drawy itself, and its licences apply; our changes are GPL-3.0-or-later like the files they
-touch.
+Drawy Ink is GlassineOS' unofficial fork of [Drawy](https://invent.kde.org/graphics/drawy),
+KDE's whiteboard, for tablets with a pen and an e-ink screen. It has its own name and app ID
+(`org.glassine.DrawyInk`). The program, its settings (`drawyrc`) and the package are still
+called `drawy`, so it takes the place of upstream's instead of standing beside it.
+
+Our changes are separate commits on branch `glassine/1.1.0`, on top of upstream's tag
+`v1.1.0`. Upstream's `README.md` still describes Drawy itself, and its licences apply; our
+changes are GPL-3.0-or-later like the files they touch.
 
 **Report problems with this build here, not to KDE.**
 
@@ -23,9 +26,8 @@ touch.
 | A stroke repaints only its end, the eraser only its box; each movement repainted the whole canvas | `src/widgets/tools/freeformtool.cpp`, `erasertool.cpp`, `src/gui/item/freeform.cpp` |
 | Fingers pan the canvas, whatever the tool is; they drew. A tap is a click for the Selection and Text tools and does nothing for the others | `src/widgets/controller/controller.cpp`, `src/widgets/canvas` |
 | Pen ink on an e-ink panel, see below | `src/widgets/ink` |
+| No usage reports: they would go to KDE's server | `CMakeLists.txt` |
 | A test that sends pen and touch events through the whole window | `src/widgets/autotests/penandtouchtest.cpp` |
-
-Not here yet: a name and app ID of its own.
 
 ## Pen ink
 
