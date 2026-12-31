@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include "libdrawywidgets_private_export.h"
+
 #include "context/applicationcontext.hpp"
 #include "frame.hpp"
 #include <QShowEvent>
@@ -13,7 +15,7 @@
 class QButtonGroup;
 class QHBoxLayout;
 
-class ToolBar : public Frame
+class LIBDRAWYWIDGETS_TESTS_EXPORT ToolBar : public Frame
 {
     Q_OBJECT
 public:

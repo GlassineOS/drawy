@@ -4,11 +4,13 @@
 
 #pragma once
 
+#include "libdrawywidgets_private_export.h"
+
 #include <QNativeGestureEvent>
 #include <QPainter>
 #include <QWidget>
 
-class Canvas : public QWidget
+class LIBDRAWYWIDGETS_TESTS_EXPORT Canvas : public QWidget
 {
     Q_OBJECT
 

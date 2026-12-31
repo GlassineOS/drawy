@@ -75,6 +75,9 @@ add_drawy_unittest(imagetooltest.cpp)
 add_drawy_unittest(pagetest.cpp)
 add_drawy_unittest(pagemanagertest.cpp)
 add_drawy_unittest(pagemodeltest.cpp)
+find_package(Qt6 ${QT_REQUIRED_VERSION} REQUIRED COMPONENTS GuiPrivate) # QWindowSystemInterface
+add_drawy_unittest(penandtouchtest.cpp)
+target_link_libraries(penandtouchtest Qt::GuiPrivate)
 set_tests_properties(
     svgexporttest
     PROPERTIES
