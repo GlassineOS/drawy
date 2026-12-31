@@ -123,3 +123,6 @@ drawy-kde.kdev4
 
 #for reuse on CI
 ci-utilities/
+
+# GlassineOS: build-glassine.sh
+/out/

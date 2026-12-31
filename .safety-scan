@@ -1,0 +1,10 @@
+# Upstream Drawy's own history: reviewed 2026-12-31, not our content.
+# Build trees and an editor's project file, committed by mistake and removed later: paths
+# of their author's machine, large dependency lists. The AppImage tool was removed too.
+allow-path build/Desktop-Debug/*
+allow-path archive/build/*
+allow-path archive/build_/*
+allow-path .kdev4/drawy-kde.kdev4
+allow-path deploy/appimage/linuxdeployqt-continuous-x86_64.AppImage
+# A path of the author's machine in a debug line, long gone (the file is src/gui/item/freeform.cpp now).
+allow-path src/item/freeform.cpp
