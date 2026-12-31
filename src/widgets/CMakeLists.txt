@@ -11,6 +11,10 @@ target_sources(
     PRIVATE
         item/itemcache/itemcache.cpp
         item/itemcache/itemcache.hpp
+        ink/glassineink.cpp
+        ink/glassineink.hpp
+        ink/inkbrush.cpp
+        ink/inkbrush.hpp
         canvas/canvas.cpp
         canvas/canvas.hpp
         command/commandhistory.cpp
@@ -333,6 +337,22 @@ target_link_libraries(
         KF6::SonnetUi
         drawyconfig
 )
+
+# pen ink on an e-ink panel: ink/glassineink.cpp
+find_package(Qt6 ${QT_REQUIRED_VERSION} REQUIRED COMPONENTS GuiPrivate)
+find_package(Wayland REQUIRED COMPONENTS Client)
+find_package(WaylandScanner REQUIRED)
+# a library of its own: C can't use the precompiled header of the C++ code
+add_library(glassineinkprotocol STATIC)
+ecm_add_wayland_client_protocol(
+    glassineinkprotocol
+    PROTOCOL ink/glassine-ink-v1.xml
+    BASENAME glassine-ink-v1
+)
+target_include_directories(glassineinkprotocol PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
+target_link_libraries(glassineinkprotocol PUBLIC Wayland::Client)
+set_target_properties(glassineinkprotocol PROPERTIES POSITION_INDEPENDENT_CODE ON DISABLE_PRECOMPILE_HEADERS ON)
+target_link_libraries(libdrawywidgets PRIVATE Qt::GuiPrivate glassineinkprotocol)
 
 if(USE_DBUS)
     target_link_libraries(libdrawywidgets PRIVATE Qt::DBus)

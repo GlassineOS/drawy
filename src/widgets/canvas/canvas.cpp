@@ -113,6 +113,8 @@ QSize Canvas::dimensions() const
 // PROTECTED
 void Canvas::paintEvent([[maybe_unused]] QPaintEvent *event)
 {
+    Q_EMIT painting();
+
     QPainter painter{this};
     painter.scale(1.0 / m_scale, 1.0 / m_scale);
 

@@ -43,6 +43,9 @@ public:
     void drop();
     void applicationStateChanged(Qt::ApplicationState state);
 
+    // what the pen's tip or its eraser end does when it touches the canvas
+    [[nodiscard]] Tool::Type toolOfPen(bool eraserEnd) const;
+
 private:
     void renderZoom();
     void touchTap(const QPointF &pos, Qt::KeyboardModifiers modifiers);
