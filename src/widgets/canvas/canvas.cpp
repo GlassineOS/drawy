@@ -7,6 +7,7 @@
 #include <QResizeEvent>
 #include <QScreen>
 #include <QShowEvent>
+#include <QTouchEvent>
 
 Canvas::Canvas(QWidget *parent)
     : QWidget{parent}
@@ -24,6 +25,7 @@ Canvas::Canvas(QWidget *parent)
     setTabletTracking(true);
     setMouseTracking(true);
     setAttribute(Qt::WA_InputMethodEnabled);
+    setAttribute(Qt::WA_AcceptTouchEvents);
 
     setFocusPolicy(Qt::ClickFocus);
     setContextMenuPolicy(Qt::CustomContextMenu);
@@ -236,6 +238,24 @@ bool Canvas::event(QEvent *event)
         auto *gestureEvent = static_cast<QNativeGestureEvent *>(event);
         Q_EMIT nativeGesture(gestureEvent);
         return true;
+    }
+
+    switch (event->type()) {
+    case QEvent::TouchBegin:
+    case QEvent::TouchUpdate:
+    case QEvent::TouchEnd:
+    case QEvent::TouchCancel: {
+        auto *touchEvent = static_cast<QTouchEvent *>(event);
+        if (touchEvent->deviceType() == QInputDevice::DeviceType::TouchScreen) {
+            // accepted: Qt then makes no mouse events of it, which would draw
+            touchEvent->accept();
+            Q_EMIT touch(touchEvent);
+            return true;
+        }
+        break;
+    }
+    default:
+        break;
     }
 
     if (event->type() == QEvent::KeyPress) {

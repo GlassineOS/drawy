@@ -4,8 +4,10 @@
 
 #include "controller.hpp"
 
+#include <QApplication>
 #include <QDateTime>
 #include <QPointingDevice>
+#include <QTouchEvent>
 #include <QWheelEvent>
 
 #include "canvas/canvas.hpp"
@@ -43,6 +45,8 @@ Controller::~Controller()
 
 void Controller::mousePressed(QMouseEvent *event)
 {
+    m_pointerDown = true;
+
     if (m_zoomInProgress) {
         return;
     }
@@ -126,6 +130,8 @@ void Controller::mouseTripleClick(QMouseEvent *event)
 
 void Controller::mouseMoved(QMouseEvent *event)
 {
+    m_pointerDown = event->buttons() != Qt::NoButton;
+
     if (m_zoomInProgress) {
         return;
     }
@@ -150,6 +156,8 @@ void Controller::mouseMoved(QMouseEvent *event)
 
 void Controller::mouseReleased(QMouseEvent *event)
 {
+    m_pointerDown = event->buttons() != Qt::NoButton;
+
     if (m_zoomInProgress) {
         return;
     }
@@ -206,6 +214,102 @@ void Controller::tablet(QTabletEvent *event)
     ev->setPressure(event->pressure() * (targetRangeEnd - targetRangeStart) + targetRangeStart);
 
     toolBar->curTool().tablet(m_context);
+}
+
+void Controller::touch(QTouchEvent *event)
+{
+    if (event->type() == QEvent::TouchBegin) {
+        m_touchState = TouchState::Tap;
+    }
+
+    // never move the canvas under a stroke or a drag
+    if (event->type() == QEvent::TouchCancel || m_pointerDown || m_zoomInProgress) {
+        m_touchState = TouchState::Ignored;
+    }
+
+    if (m_touchState == TouchState::Ignored) {
+        return;
+    }
+
+    if (event->type() == QEvent::TouchEnd) {
+        if (m_touchState == TouchState::Tap) {
+            touchTap(event->points().constFirst().position(), event->modifiers());
+        } else {
+            QGuiApplication::inputMethod()->update(Qt::ImQueryInput);
+        }
+        m_touchState = TouchState::Ignored;
+        return;
+    }
+
+    QPointF center;
+    int fingers{0};
+    bool fingersChanged{false};
+    for (const auto &point : event->points()) {
+        if (point.state() == QEventPoint::State::Pressed || point.state() == QEventPoint::State::Released) {
+            fingersChanged = true;
+        }
+        if (point.state() != QEventPoint::State::Released) {
+            center += point.position();
+            fingers++;
+        }
+    }
+
+    if (fingers == 0) {
+        return;
+    }
+    center /= fingers;
+
+    auto spatialContext{m_context->spatialContext()};
+    auto renderingContext{m_context->renderingContext()};
+
+    if (fingers > 1) {
+        m_touchState = TouchState::Pan;
+    }
+
+    // a finger more or less moves the centre, not the canvas
+    if (fingersChanged) {
+        m_touchAnchor = center;
+        m_touchOffsetPos = spatialContext->offsetPos();
+        return;
+    }
+
+    const QPointF delta{center - m_touchAnchor};
+    if (m_touchState == TouchState::Tap && delta.manhattanLength() < QApplication::startDragDistance()) {
+        return;
+    }
+    m_touchState = TouchState::Pan;
+
+    auto canvas{renderingContext->canvas()};
+    if (canvas->overlayDirty()) {
+        canvas->setOverlayBg(canvas->overlayBg());
+    }
+
+    spatialContext->setOffsetPos(m_touchOffsetPos - delta * canvas->scale() / renderingContext->zoomFactor());
+    renderingContext->markForRender();
+    renderingContext->markForUpdate();
+}
+
+void Controller::touchTap(const QPointF &pos, const Qt::KeyboardModifiers modifiers)
+{
+    const Tool::Type toolType{m_context->uiContext()->toolBar()->curTool().type()};
+    if (toolType != Tool::Type::Selection && toolType != Tool::Type::Text) {
+        return;
+    }
+
+    // two quick taps far apart are no double click
+    if ((pos - m_lastTapPos).manhattanLength() > 2 * QApplication::startDragDistance()) {
+        m_mouseMoved = true;
+    }
+    m_lastTapPos = pos;
+
+    auto canvas{m_context->renderingContext()->canvas()};
+    canvas->setFocus(Qt::MouseFocusReason);
+
+    const QPointF globalPos{canvas->mapToGlobal(pos)};
+    QMouseEvent press{QEvent::MouseButtonPress, pos, globalPos, Qt::LeftButton, Qt::LeftButton, modifiers};
+    mousePressed(&press);
+    QMouseEvent release{QEvent::MouseButtonRelease, pos, globalPos, Qt::LeftButton, Qt::NoButton, modifiers};
+    mouseReleased(&release);
 }
 
 void Controller::keyPressed(QKeyEvent *event)

@@ -13,6 +13,8 @@
 class ApplicationContext;
 class Item;
 
+class QTouchEvent;
+
 class Controller : public QObject
 {
     Q_OBJECT
@@ -31,6 +33,7 @@ public:
     void inputMethodInvoked(QInputMethodEvent *event);
     void inputMethodQueryInvoked(Qt::InputMethodQuery query, QVariant *value);
     void tablet(QTabletEvent *event);
+    void touch(QTouchEvent *event);
     void wheel(QWheelEvent *event);
     void nativeGesture(QNativeGestureEvent *event);
     void leave(QEvent *event);
@@ -42,6 +45,7 @@ public:
 
 private:
     void renderZoom();
+    void touchTap(const QPointF &pos, Qt::KeyboardModifiers modifiers);
     void zoomAt(const QPoint &pos, int delta);
     ApplicationContext *const m_context;
     qint64 m_lastTime{};
@@ -63,6 +67,18 @@ private:
 
     bool m_usingStylusEraser{false};
     Tool::Type m_stashedTool{Tool::Type::Eraser};
+
+    // fingers pan the canvas; a tap is a click for the tools that select
+    enum class TouchState : int8_t {
+        Ignored = 0,
+        Tap,
+        Pan,
+    };
+    TouchState m_touchState{TouchState::Ignored};
+    QPointF m_touchAnchor; // the fingers' centre when they last changed, in widget coordinates
+    QPointF m_touchOffsetPos; // the canvas' offset then
+    QPointF m_lastTapPos;
+    bool m_pointerDown{false}; // the pen or a mouse button
 
     bool m_zoomInProgress{false};
     qreal m_pinchAccumulator{0.0};

@@ -48,6 +48,7 @@ Q_SIGNALS:
     void inputMethodInvoked(QInputMethodEvent *event);
     void inputMethodQueryInvoked(Qt::InputMethodQuery query, QVariant *value) const;
     void tablet(QTabletEvent *event);
+    void touch(QTouchEvent *event);
     void wheel(QWheelEvent *event);
     void nativeGesture(QNativeGestureEvent *event);
     void resizeEventCalled();
