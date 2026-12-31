@@ -72,7 +72,7 @@ void Controller::mousePressed(QMouseEvent *event)
     auto contextEvent{m_context->uiContext()->appEvent()};
     auto toolBar{m_context->uiContext()->toolBar()};
     auto canvas{m_context->renderingContext()->canvas()};
-    contextEvent->setPos(event->pos(), canvas->scale());
+    contextEvent->setPos(event->position(), canvas->scale());
     contextEvent->setButton(event->button());
     contextEvent->setModifiers(event->modifiers());
 
@@ -100,7 +100,7 @@ void Controller::mouseDoubleClick(QMouseEvent *event)
     auto toolBar{m_context->uiContext()->toolBar()};
     auto canvas{m_context->renderingContext()->canvas()};
 
-    contextEvent->setPos(event->pos(), canvas->scale());
+    contextEvent->setPos(event->position(), canvas->scale());
     contextEvent->setButton(event->button());
     contextEvent->setModifiers(event->modifiers());
 
@@ -117,7 +117,7 @@ void Controller::mouseTripleClick(QMouseEvent *event)
     auto toolBar{m_context->uiContext()->toolBar()};
     auto canvas{m_context->renderingContext()->canvas()};
 
-    contextEvent->setPos(event->pos(), canvas->scale());
+    contextEvent->setPos(event->position(), canvas->scale());
     contextEvent->setButton(event->button());
     contextEvent->setModifiers(event->modifiers());
 
@@ -136,7 +136,7 @@ void Controller::mouseMoved(QMouseEvent *event)
     auto toolBar{m_context->uiContext()->toolBar()};
     auto canvas{m_context->renderingContext()->canvas()};
 
-    contextEvent->setPos(event->pos(), canvas->scale());
+    contextEvent->setPos(event->position(), canvas->scale());
     contextEvent->setButton(event->button());
     contextEvent->setModifiers(event->modifiers());
 
@@ -158,7 +158,7 @@ void Controller::mouseReleased(QMouseEvent *event)
     auto toolBar{m_context->uiContext()->toolBar()};
     auto canvas{m_context->renderingContext()->canvas()};
 
-    contextEvent->setPos(event->pos(), canvas->scale());
+    contextEvent->setPos(event->position(), canvas->scale());
     contextEvent->setButton(event->button());
     contextEvent->setModifiers(event->modifiers());
 
@@ -328,7 +328,7 @@ void Controller::dragMove(QDragMoveEvent *event)
     auto *canvas{m_context->renderingContext()->canvas()};
 
     auto contextEvent{m_context->uiContext()->appEvent()};
-    contextEvent->setPos(event->position().toPoint(), canvas->scale());
+    contextEvent->setPos(event->position(), canvas->scale());
     contextEvent->setModifiers(event->modifiers());
 
     const QPointF offsetPos{m_context->spatialContext()->offsetPos()};
@@ -523,7 +523,7 @@ void Controller::wheel(QWheelEvent *event)
     auto contextEvent{m_context->uiContext()->appEvent()};
     const qreal zoomFactor{m_context->renderingContext()->zoomFactor()};
 
-    contextEvent->setPos(event->position().toPoint(), canvas->scale());
+    contextEvent->setPos(event->position(), canvas->scale());
     contextEvent->setModifiers(event->modifiers());
 
     if (event->modifiers() & Qt::ControlModifier) {

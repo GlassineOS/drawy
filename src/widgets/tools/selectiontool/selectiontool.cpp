@@ -123,7 +123,7 @@ void SelectionTool::mouseMoved(ApplicationContext *context)
         const auto originalButton = uiContext->appEvent()->button();
         const auto curPos = uiContext->appEvent()->pos();
         uiContext->appEvent()->setButton(Qt::LeftButton);
-        uiContext->appEvent()->setPos(m_lastPos.toPoint());
+        uiContext->appEvent()->setPos(m_lastPos);
 
         updateCurrentHandler(context);
 

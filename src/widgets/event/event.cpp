@@ -6,7 +6,7 @@
 
 Event::Event() = default;
 
-void Event::setPos(const QPoint &point, const qreal scale)
+void Event::setPos(const QPointF &point, const qreal scale)
 {
     m_pos = point * scale;
 }
@@ -26,7 +26,7 @@ qreal Event::pressure() const
     return m_pressure;
 }
 
-const QPoint &Event::pos() const
+const QPointF &Event::pos() const
 {
     return m_pos;
 }

@@ -5,14 +5,14 @@
 #pragma once
 
 #include <QInputMethodEvent>
-#include <QPoint>
+#include <QPointF>
 #include <QString>
 
 class Event
 {
 public:
     Event();
-    const QPoint &pos() const;
+    const QPointF &pos() const;
     [[nodiscard]] Qt::MouseButton button() const;
     [[nodiscard]] qreal pressure() const;
     [[nodiscard]] QString text() const;
@@ -24,7 +24,7 @@ public:
     [[nodiscard]] int key() const;
     [[nodiscard]] Qt::KeyboardModifiers modifiers() const;
 
-    void setPos(const QPoint &point, const qreal scale = 1.0);
+    void setPos(const QPointF &point, const qreal scale = 1.0);
     void setButton(Qt::MouseButton btn);
     void setPressure(qreal pressure);
     void setKey(int key);
@@ -35,7 +35,7 @@ public:
 
 private:
     Qt::MouseButton m_button{Qt::NoButton};
-    QPoint m_pos;
+    QPointF m_pos;
     qreal m_pressure{1.0};
     QString m_text;
     QString m_preeditString;
